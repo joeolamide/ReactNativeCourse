@@ -1,68 +1,71 @@
 import { useState } from "react";
-import { StyleSheet, Text, View, Button, TextInput } from "react-native";
+import { StyleSheet, View, FlatList, Button } from "react-native";
+import { StatusBar } from "expo-status-bar";
+
+import GoalItem from "./components/GoalItem";
+import GoalInput from "./components/GoalInput";
 
 export default function App() {
-  const [enteredGoalText, SetEntederedGoalText] = useState("");
   const [courseGoals, setCourseGoals] = useState([]);
-  function goalInputHandler(enteredText) {
-    SetEntederedGoalText(enteredText);
-    // console.log(enteredText);
+  const [modalIsVisible, setModalIsVisible] = useState(false);
+
+  function startAddGoalHandler() {
+    setModalIsVisible(true);
   }
 
-  function addGoalHandler() {
+  function endGoalHandler() {
+    setModalIsVisible(false);
+  }
+  function addGoalHandler(enteredGoalText) {
     //console.log(enteredGoalText)
     setCourseGoals((currentCourseGoals) => [...courseGoals, enteredGoalText]);
+    endGoalHandler();
+  }
+
+  function deleteGoalHandler(id) {
+    // console.log("Goal Deleted");
+    setCourseGoals((currentCourseGoals) => {
+      return currentCourseGoals.filter((goal, index) => index !== id);
+    });
   }
   return (
-    <View style={styles.appContainer}>
+    <>
+      <StatusBar style="light" />
+      <View style={styles.appContainer}>
+        <Button
+          title="Add New Goal"
+          color="#5e0acc"
+          onPress={startAddGoalHandler}
+      />
       {/* This is view below is meant for the user Input field */}
-      <View style={styles.inputContainer}>
-        <TextInput
-          placeholder="Enter Your Course Goal"
-          style={styles.textInput}
-          onChangeText={goalInputHandler}
-        />
-        <Button title="Add Goal" onPress={addGoalHandler} />
-      </View>
-      {courseGoals.map((goal) => (
-        <Text style={styles.goalsInItemList} key={goal}>
-          {goal}
-        </Text>
-      ))}
+      <GoalInput 
+        visible={modalIsVisible} 
+        onAddGoal={addGoalHandler}
+        onCancel={endGoalHandler}
+      />
+      {/* This view below is meant to display the list of goals */}
+      <FlatList
+        data={courseGoals}
+        renderItem={({ item, index }) => (
+          <GoalItem text={item} id={index} onDeleteGoal={deleteGoalHandler} />
+        )}
+        keyExtractor={(item, index) => index.toString()}
+        style={styles.goalsContainer}
+      />
     </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   appContainer: {
     flex: 1,
-    paddingTop: 80,
+    paddingTop:50,
     paddingHorizontal: 16,
+    //backgroundColor: '#1e085a'
   },
-  inputContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 24,
-    borderBottomWidth: 1,
-    borderBottomColor: "#cccccc",
-    paddingBottom: 16,
-  },
-  textInput: {
-    borderWidth: 1,
-    borderColor: "#ccccccc",
-    width: "70%",
-    marginRight: 8,
-    padding: 8,
-  },
+
   goalsContainer: {
     flex: 5,
-  },
-  goalsInItemList: {
-    margin: 3,
-    padding: 10,
-    borderRadius: 6,
-    backgroundColor: "#5e0acc",
-    color: "white",
   },
 });
